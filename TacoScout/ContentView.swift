@@ -10,7 +10,10 @@ struct ContentView: View {
     @State private var settingsManager = SettingsManager()
     @State private var tacos: [TacoLocation] = []
     @State private var selectedTaco: TacoLocation?
-    @State private var showDetail = false
+    /// The taco shown in the full-screen detail sheet. A dedicated value (rather than
+    /// reusing `selectedTaco` with a separate `showDetail` bool) so the sheet's presentation
+    /// can't desync from its data — `.sheet(item:)` guarantees the two are always in lockstep.
+    @State private var detailTaco: TacoLocation?
     @State private var sheetDetent: SheetDetent = .half
     @State private var filter = FilterState()
     @State private var luckyTaco: TacoLocation?
@@ -129,6 +132,7 @@ struct ContentView: View {
                         HapticManager.selection()
                         selectedTaco = taco
                         mapZoomController.centerOnCoordinate(taco.coordinate)
+                        detailTaco = taco
                     },
                     onDismiss: {
                         showSearchOverlay = false
@@ -147,6 +151,17 @@ struct ContentView: View {
         .environment(settingsManager)
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView(isPresented: $showOnboarding)
+        }
+        .sheet(item: $detailTaco) { taco in
+            TacoDetailView(
+                taco: taco,
+                userLocation: effectiveUserLocation ?? CLLocationCoordinate2D(latitude: 0, longitude: 0),
+                isFavorite: favoritesManager.isFavorite(taco),
+                onFavoriteToggle: { favoritesManager.toggle(taco) }
+            )
+            .environment(settingsManager)
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
         }
         .onAppear {
             filter = settingsManager.defaultFilter()
@@ -287,7 +302,7 @@ struct ContentView: View {
             filter: $filter,
             onDetailsTap: {
                 HapticManager.impact(.medium)
-                showDetail = true
+                detailTaco = selectedTaco
             },
             onMapCenter: { coordinate in
                 mapZoomController.centerOnCoordinate(coordinate)
@@ -300,18 +315,6 @@ struct ContentView: View {
                 await MainActor.run { tacos = results }
             }
         )
-        .sheet(isPresented: $showDetail) {
-            if let taco = selectedTaco {
-                TacoDetailView(
-                    taco: taco,
-                    userLocation: effectiveUserLocation ?? CLLocationCoordinate2D(latitude: 0, longitude: 0),
-                    isFavorite: favoritesManager.isFavorite(taco),
-                    onFavoriteToggle: { favoritesManager.toggle(taco) }
-                )
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-            }
-        }
     }
 
     private var topControls: some View {

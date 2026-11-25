@@ -222,7 +222,6 @@ struct TacoDetailView: View {
                     .padding()
                 }
             }
-            .ignoresSafeArea(edges: .top)
             .task {
                 reviewsLoading = true
                 loadedReviews = await TacoService.fetchReviews(placeId: taco.id)
