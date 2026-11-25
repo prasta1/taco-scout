@@ -10,63 +10,66 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                // Compact brand mark
+                // MARK: - Search & Filters
                 Section {
-                    Text("🌮")
-                        .font(.system(size: 48))
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .padding(.top, -16)
-                }
-                .listSectionSpacing(.compact)
-
-                // Filter defaults
-                Section("Filter Defaults") {
-                    Toggle("Open Now Only", isOn: $settingsManager.defaultOpenNowOnly)
-
                     Picker("Search Radius", selection: $settingsManager.searchRadius) {
                         ForEach(SearchRadius.allCases) { radius in
                             Text(radius.label(unit: settingsManager.distanceUnit)).tag(radius)
                         }
                     }
+                    .pickerStyle(.menu)
 
-                    Picker("Distance Units", selection: $settingsManager.distanceUnit) {
-                        ForEach(DistanceUnit.allCases) { unit in
-                            Text(unit.rawValue).tag(unit)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    Toggle("Open Now Only", isOn: $settingsManager.defaultOpenNowOnly)
 
                     Picker("Sort By", selection: $settingsManager.defaultSortOrder) {
                         ForEach(SortOption.allCases) { option in
                             Text(option.rawValue).tag(option)
                         }
                     }
+                    .pickerStyle(.menu)
 
                     Picker("Minimum Rating", selection: $settingsManager.defaultMinRating) {
                         Text("Any").tag(0.0)
-                        Text("3+").tag(3.0)
-                        Text("3.5+").tag(3.5)
-                        Text("4+").tag(4.0)
-                        Text("4.5+").tag(4.5)
+                        Text("3+ Stars").tag(3.0)
+                        Text("3.5+ Stars").tag(3.5)
+                        Text("4+ Stars").tag(4.0)
+                        Text("4.5+ Stars").tag(4.5)
                     }
+                    .pickerStyle(.menu)
 
                     Picker("Price Range", selection: $settingsManager.defaultPriceFilter) {
                         ForEach(PriceFilter.allCases) { price in
                             Text(price.label).tag(price)
                         }
                     }
+                    .pickerStyle(.menu)
 
-                    Button("Reset to Defaults", role: .destructive) {
+                    Button("Reset Filters to Defaults", role: .destructive) {
                         HapticManager.notification(.warning)
                         withAnimation { settingsManager.resetFilterDefaults() }
                     }
+                } header: {
+                    Text("Search & Filters")
+                } footer: {
+                    Text("These defaults apply when you open the app or pull to refresh. Adjust per-search in the filter chips.")
                 }
 
-                // General preferences
-                Section("General") {
+                // MARK: - Distance & Units
+                Section {
+                    Picker("Distance Unit", selection: $settingsManager.distanceUnit) {
+                        ForEach(DistanceUnit.allCases) { unit in
+                            Text(unit.rawValue).tag(unit)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Distance & Units")
+                } footer: {
+                    Text("Affects all distance displays: search radius, result distances, and the widget.")
+                }
+
+                // MARK: - General
+                Section {
                     Toggle("Haptic Feedback", isOn: $settingsManager.hapticsEnabled)
                     Toggle("In-App Sounds", isOn: $settingsManager.soundsEnabled)
 
@@ -77,41 +80,50 @@ struct SettingsView: View {
                     }
 
                     Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
-                        HStack {
-                            Text("Open Location Settings")
-                            Spacer()
-                            Image(systemName: "arrow.up.right.square")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                        SettingsRow(
+                            icon: "location.circle",
+                            title: "Location Settings",
+                            subtitle: "Manage location permission"
+                        )
                     }
 
                     Link(destination: URL(string: "https://github.com/prasta1")!) {
-                        HStack {
-                            Text("About the Developer")
-                            Spacer()
-                            Image(systemName: "arrow.up.right.square")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                        SettingsRow(
+                            icon: "person.circle",
+                            title: "About the Developer",
+                            subtitle: "View GitHub profile"
+                        )
                     }
+                } header: {
+                    Text("General")
+                } footer: {
+                    Text("Haptics and sounds use system settings. Disable here to override.")
                 }
 
-                // Feedback
+                // MARK: - Feedback & Support
                 Section {
                     Button("Report a Bug") {
                         openEmail(subject: "TacoScout Bug Report", body: bugReportBody)
                     }
+
                     Button("Request a Feature") {
                         openEmail(subject: "TacoScout Feature Request", body: featureRequestBody)
                     }
+
                     Button("Rate TacoScout", action: requestAppReview)
                 } header: {
-                    Text("Feedback")
+                    Text("Feedback & Support")
                 } footer: {
-                    Text("TacoScout · Version \(appVersion)")
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 4)
+                    VStack(spacing: 8) {
+                        Text("TacoScout · Version \(appVersion)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("Built with Apple Maps & Google Places")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 4)
                 }
             }
             .tint(.tacoOrange)
@@ -136,20 +148,20 @@ struct SettingsView: View {
 
     private var bugReportBody: String {
         """
-
+        
         --- Please describe the bug below ---
-
+        
         What happened:
-
-
+        
+        
         What I expected:
-
-
+        
+        
         Steps to reproduce:
         1.
         2.
         3.
-
+        
         ---
         App Version: \(appVersion)
         iOS: \(UIDevice.current.systemVersion)
@@ -159,15 +171,15 @@ struct SettingsView: View {
 
     private var featureRequestBody: String {
         """
-
+        
         --- Describe your idea below ---
-
+        
         What I'd love to see:
-
-
+        
+        
         Why it would be useful:
-
-
+        
+        
         ---
         App Version: \(appVersion)
         """
@@ -192,6 +204,36 @@ struct SettingsView: View {
     private func requestAppReview() {
         guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { return }
         AppStore.requestReview(in: scene)
+    }
+}
+
+private struct SettingsRow: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(Color.tacoOrange)
+                .frame(width: 28)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            Image(systemName: "arrow.up.right.square")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
     }
 }
 
