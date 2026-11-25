@@ -186,11 +186,13 @@ struct SettingsView: View {
     }
 
     private func openEmail(subject: String, body: String) {
-        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let mailto = "mailto:pdwerx@gmail.com?subject=\(encodedSubject)&body=\(encodedBody)"
+        var components = URLComponents(string: "mailto:pdwerx@gmail.com")
+        components?.queryItems = [
+            URLQueryItem(name: "subject", value: subject),
+            URLQueryItem(name: "body", value: body)
+        ]
 
-        if let url = URL(string: mailto) {
+        if let url = components?.url {
             UIApplication.shared.open(url) { success in
                 if !success {
                     showingMailError = true
