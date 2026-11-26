@@ -10,6 +10,9 @@ Config/Secrets.xcconfig
 # Poolside
 .poolside/
 
+# Impeccable
+.impeccable/
+
 # Xcode
 *.xcuserstate
 xcuserdata/
