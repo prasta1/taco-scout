@@ -270,7 +270,7 @@ struct TacoDetailView: View {
                             .clipShape(RoundedRectangle(cornerRadius: Layout.radiusLarge))
                     }
 
-                    Button(action: shareLocation) {
+                    ShareLink(item: shareURL, message: Text("\(taco.name) - \(taco.address)")) {
                         Image(systemName: "square.and.arrow.up")
                             .font(.headline)
                             .frame(width: 54, height: 54)
@@ -306,19 +306,10 @@ struct TacoDetailView: View {
         }
     }
 
-    func shareLocation() {
-        HapticManager.impact(.light)
+    /// Apple Maps link for this spot, used by the Share button.
+    var shareURL: URL {
         let encodedName = taco.name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        var items: [Any] = ["\(taco.name) - \(taco.address)"]
-        if let mapURL = URL(string: "https://maps.apple.com/?q=\(encodedName)&ll=\(taco.latitude),\(taco.longitude)") {
-            items.append(mapURL)
-        }
-        let activityVC = UIActivityViewController(activityItems: items, applicationActivities: nil)
-
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootViewController = windowScene.windows.first?.rootViewController {
-            rootViewController.present(activityVC, animated: true)
-        }
+        return URL(string: "https://maps.apple.com/?q=\(encodedName)&ll=\(taco.latitude),\(taco.longitude)")!
     }
 
     func openDelivery() {
