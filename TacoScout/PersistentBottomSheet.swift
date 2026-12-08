@@ -524,7 +524,7 @@ struct FilterChipsRow: View {
                     isActive: filter.minRating > 0
                 ) {
                     HapticManager.selection()
-                    let steps: [Double] = [0, 3, 3.5, 4, 4.5]
+                    let steps: [Double] = [0, 3, 4, 5]
                     if let idx = steps.firstIndex(of: filter.minRating) {
                         filter.minRating = steps[(idx + 1) % steps.count]
                     } else {

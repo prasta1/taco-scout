@@ -31,9 +31,8 @@ struct SettingsView: View {
                     Picker("Minimum Rating", selection: $settingsManager.defaultMinRating) {
                         Text("Any").tag(0.0)
                         Text("3+ Stars").tag(3.0)
-                        Text("3.5+ Stars").tag(3.5)
                         Text("4+ Stars").tag(4.0)
-                        Text("4.5+ Stars").tag(4.5)
+                        Text("5+ Stars").tag(5.0)
                     }
                     .pickerStyle(.menu)
 
