@@ -4,7 +4,7 @@
 
 TacoScout is a free iOS app that uses your location to hunt down the nearest tacos — restaurants, food trucks, holes-in-the-wall, and glorious little taquerias. Live map. Real ratings. Zero tolerance for mediocre salsa.
 
-<a href="https://apps.apple.com/us/app/tacoscout/id6758869978"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="44"></a>
+<a href="https://apps.apple.com/us/app/tacoscout/id6758869978"><img src="https://img.shields.io/badge/Download_on_the-App_Store-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Download on the App Store"></a>
 
 Free on iPhone and iPad (iOS 17+).
 
